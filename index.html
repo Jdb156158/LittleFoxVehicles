@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>云游行星 · 小狐狸的环球旅行</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#14233c">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 50 50'%3E%3Ctext y='40' font-size='42'%3E🦊%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="view" aria-label="三维城市漫游"></canvas>
+<div id="shade"></div>
+<header>
+  <button class="glass" id="destination" aria-label="选择城市和地标">
+    <span class="earth"></span>
+    <span class="local"><strong id="cityName"></strong> <span id="cityEn"></span><small id="coordinates"></small></span>
+    <i data-i="down"></i>
+  </button>
+  <div id="compass"><canvas id="scale" width="640" height="76"></canvas><b id="heading"></b></div>
+  <nav>
+    <button class="glass" id="time" aria-label="选择光照"><span id="timeIcon"></span><b id="timeValue"></b></button>
+    <button class="glass round" id="audio" aria-label="开启环境声" title="环境声"></button>
+    <button class="glass round" id="photo" aria-label="保存无界面照片" title="拍照  P"><i data-i="camera"></i></button>
+    <button class="glass round" id="help" aria-label="操作说明" title="操作说明  ?"><i data-i="help"></i></button>
+  </nav>
+</header>
+<section id="lighting" hidden class="glass pop">
+  <div>城市光照</div>
+  <button data-hour="day"><i data-i="sun"></i>晴昼</button>
+  <button data-hour="dusk"><i data-i="dusk"></i>日落</button>
+  <button data-hour="night"><i data-i="moon"></i>夜色</button>
+  <button data-hour="live"><i data-i="clock"></i>当地实时</button>
+</section>
+<div id="message" role="status"></div>
+<button id="map" aria-label="打开地球仪"><canvas id="mini" width="380" height="380"></canvas><b>N</b><span class="glass"><i data-i="world"></i> 地球仪 <kbd>M</kbd></span></button>
+<div id="readings">
+  <div><small><i data-i="speed"></i> 速度</small><strong id="speed"></strong><span>km/h</span><div class="meter"><div></div></div></div>
+  <div><small><i data-i="hill"></i> 高度</small><strong id="altitude"></strong><span>m</span><div class="meter"><div></div></div></div>
+</div>
+<div id="touch"><div id="stick"><div></div></div><div id="vertical">
+  <button class="glass round" aria-label="上升" data-key="e"><i data-i="up"></i></button>
+  <button class="glass round" aria-label="下降" data-key="q"><i data-i="down"></i></button>
+</div></div>
+<footer>
+  <button id="auto" class="glass"><i data-i="route"></i><span>自动巡游</span><b></b></button>
+  <div class="glass" id="modes">
+    <button data-mode="plane" title="飞行 1"><i data-i="plane"></i>飞行</button>
+    <button data-mode="fox" title="步行 2"><i data-i="fox"></i>步行</button>
+    <button data-mode="bike" title="骑行 3"><i data-i="bike"></i>骑行</button>
+    <button data-mode="car" title="驾车 4"><i data-i="car"></i>驾车</button>
+  </div>
+  <div id="tips"><span><kbd>WASD</kbd> 移动</span><span id="climb"><kbd>Q</kbd><kbd>E</kbd> 升降</span><span><i data-i="mouse"></i> 拖动环视</span><span><kbd>空格</kbd> 刹停</span></div>
+</footer>
+<dialog id="guide" class="glass">
+  <button class="close round" aria-label="关闭操作说明"><i data-i="close"></i></button>
+  <h2>旅行指南</h2>
+  <p>打开地球仪，选择城市或地标。靠近地标点亮足迹，记录会留在这台设备上。</p>
+  <dl>
+    <dt>前进 / 后退</dt><dd>W S 或 ↑ ↓</dd>
+    <dt>左转 / 右转</dt><dd>A D 或 ← →</dd>
+    <dt>下降 / 上升</dt><dd>Q / E</dd>
+    <dt>启动巡游 / 接管</dt><dd>R / 移动键</dd>
+    <dt>切换出行方式</dt><dd>1 – 4</dd>
+    <dt>环视 / 缩放</dt><dd>拖动 / 滚轮或双指</dd>
+    <dt>刹停 / 回到出发点</dt><dd>空格 / H</dd>
+    <dt>地球仪 / 拍照</dt><dd>M / P</dd>
+  </dl>
+  <p>触屏设备用左侧摇杆移动，飞行时按右侧箭头升降。点击右上角的光照按钮可切换日夜。</p>
+  <button id="reset" class="primary">回到出发点</button>
+</dialog>
+<dialog id="explorer">
+  <div id="stars"></div>
+  <button class="close round" aria-label="关闭地球仪"><i data-i="close"></i></button>
+  <div class="atlasTitle"><i data-i="world"></i> 云游行星</div>
+  <div id="globe"></div>
+  <div class="orbitTip">拖动旋转 · 滚轮或双指缩放</div>
+  <div id="picker" class="glass">
+    <h2>去哪里？ <small id="progress"></small></h2>
+    <label><i data-i="search"></i><input id="search" placeholder="搜索城市或地标" type="search" autocomplete="off"></label>
+    <div id="cities"></div>
+    <div id="stops"></div>
+    <button id="travel" class="primary"></button>
+  </div>
+</dialog>
+<div id="flash"></div>
+<script src="vendor/three.min.js"></script>
+<script src="vendor/land.js"></script>
+<script src="cities.js"></script>
+<script src="riders.js"></script>
+<script src="landmarks.js"></script>
+<script src="sky.js"></script>
+<script src="scenery.js"></script>
+<script src="park.js"></script>
+<script src="world.js"></script>
+<script src="globe.js"></script>
+<script src="ui.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
