@@ -80,7 +80,8 @@ $('#travel').onclick=()=>{explorer.close();arrive(selected);};
 $('#map').onclick=$('#destination').onclick=openMap;
 search.oninput=cityList;
 search.onkeydown=e=>{
-  if(e.key!=='Enter'||$('#travel').hidden)return;
+  if(e.key!=='Enter'||e.isComposing||$('#travel').hidden)return;
+  e.preventDefault();
   const term=search.value.trim(),s=term&&selected.sites.find(s=>s[0].includes(term));
   explorer.close();arrive(selected,s||null);
 };
